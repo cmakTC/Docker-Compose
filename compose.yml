@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:8.4
+    networks:
+      - lab-net
+    container_name: db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ISSUES
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  app:
+    build: .
+    container_name: issues_app
+    networks:
+      - lab-net
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ISSUES
+      DB_USER: root
+      DB_PASS: root
+    ports:
+      - "127.0.0.1:8000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+networks:
+  lab-net:
+
+volumes:
+  mysql-data:
