@@ -1,3 +1,4 @@
+name: issues_app
 services:
   db:
     image: mysql:8.4
@@ -5,8 +6,10 @@ services:
       - lab-net
     container_name: db
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: ISSUES
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
       - mysql-data:/var/lib/mysql
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -24,10 +27,10 @@ services:
       - lab-net
     environment:
       DB_HOST: db
-      DB_PORT: "3306"
-      DB_NAME: ISSUES
-      DB_USER: root
-      DB_PASS: root
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASS: ${MYSQL_PASSWORD}
     ports:
       - "127.0.0.1:8000:5000"
     depends_on:
@@ -36,6 +39,9 @@ services:
 
 networks:
   lab-net:
+    driver: bridge
+    name: lab-net
 
 volumes:
   mysql-data:
+    name: mysql-data

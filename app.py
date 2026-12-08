@@ -2,11 +2,8 @@ import os
 
 from flask import Flask, jsonify, request
 import mysql.connector
-from dotenv import load_dotenv
 import sqlite3
 from pathlib import Path
-
-load_dotenv()
 
 app = Flask(__name__)
     
